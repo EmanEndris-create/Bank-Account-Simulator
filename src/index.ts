@@ -92,14 +92,63 @@ class BankAccount {
       console.log(`ID: ${transaction.id}, Type: ${transaction.type}, Amount: ${transaction.amount} ETB, Date: ${transaction.date.toLocaleString()}, Description: ${transaction.description}`);
     });
   }
+
+  transfer(amount: number, receiver: BankAccount): void {
+    if (amount <= 0) {
+      throw new Error("Transfer amount must be greater than zero.");
+    }
+    if (this.status !== "Active" || receiver.status !== "Active") {
+      throw new Error("Both accounts must be active to perform a transfer.");
+    }
+    if (amount > this.balance) {
+      throw new Error("Insufficient funds for transfer.");
+    }
+    if(receiver.accountNumber === this.accountNumber) {
+      throw new Error("Cannot transfer to the same account.");
+    }
+    
+    this._balance -= amount;
+    receiver._balance += amount;
+
+    this.transactions.push({
+      id: this.transactions.length + 1,
+      type: "Transfer",
+      amount: amount,
+      date: new Date(),
+      description: `Transfer of ${amount} ETB to account number ${receiver.accountNumber}`
+    });
+    
+    receiver.transactions.push({
+      id: receiver.transactions.length + 1,
+      type: "Transfer",
+      amount: amount,
+      date: new Date(),
+      description: `Received transfer of ${amount} ETB from account number ${this.accountNumber}`
+    });
+  }
 }
 
-const emanAccount = new BankAccount(123456, 1000, "Eman", "Savings");
+const emanAccount = new BankAccount(123456, 6300, "Eman", "Savings");
 
-emanAccount.deposit(500);
-emanAccount.withdraw(200);
-emanAccount.deposit(5000);
+// emanAccount.deposit(500);
+// emanAccount.withdraw(200);
+// emanAccount.deposit(5000);
+// emanAccount.displayTransactions();
+
+// console.log(`Account Number: ${emanAccount.accountNumber}`);
+// console.log(`Account Balance: ${emanAccount.balance} ETB`);
+
+const saraAccount = new BankAccount(
+    123457,
+    2000,
+    "Sara",
+    "Current"
+);
+
+emanAccount.transfer(1500, saraAccount);
+
+console.log("Eman's balance:", emanAccount.balance);
+console.log("Sara's balance:", saraAccount.balance);
+
 emanAccount.displayTransactions();
-
-console.log(`Account Number: ${emanAccount.accountNumber}`);
-console.log(`Account Balance: ${emanAccount.balance} ETB`);
+saraAccount.displayTransactions();
