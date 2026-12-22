@@ -30,3 +30,35 @@ console.log(firstDeposit);
 console.log(secondTransaction);
 
 
+class BankAccount {
+
+  constructor(
+    public accountNumber: number,
+    private balance: number, 
+    public accountHolder: string, 
+    public accountType: AccountType, 
+    public status: AccountStatus) {
+    this.accountNumber = accountNumber;
+    this.accountHolder = accountHolder;
+    this.balance = 0;
+    this.accountType = accountType;
+    this.status = "Active";
+  }
+
+  deposit(amount: number): void{
+    if (amount <= 0) {
+      throw new Error("Deposit amount must be greater than zero.");
+    }
+    this.balance += amount;
+  }
+
+  withdraw(amount: number): void{
+    if (amount <= 0) {
+      throw new Error("Withdrawal amount must be greater than zero.");
+    }
+    if (amount > this.balance) {
+      throw new Error("Insufficient funds for withdrawal.");
+    }
+    this.balance -= amount;
+  }
+}
