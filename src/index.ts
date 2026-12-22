@@ -37,17 +37,22 @@ class BankAccount {
     private balance: number, 
     public accountHolder: string, 
     public accountType: AccountType, 
-    public status: AccountStatus) {
-    this.accountNumber = accountNumber;
-    this.accountHolder = accountHolder;
-    this.balance = 0;
-    this.accountType = accountType;
-    this.status = "Active";
+    public status: AccountStatus = "Active") {
+    if (balance < 0) {
+      throw new Error("Initial balance cannot be negative.");
+    }
+  }
+
+  getBalance(): number {
+    return this.balance;
   }
 
   deposit(amount: number): void{
     if (amount <= 0) {
       throw new Error("Deposit amount must be greater than zero.");
+    }
+    if (this.status !== "Active") {
+      throw new Error("Cannot deposit to an account that is not active.");
     }
     this.balance += amount;
   }
@@ -56,9 +61,20 @@ class BankAccount {
     if (amount <= 0) {
       throw new Error("Withdrawal amount must be greater than zero.");
     }
+    if (this.status !== "Active") {
+      throw new Error("Cannot withdraw from an account that is not active.");
+    }
     if (amount > this.balance) {
       throw new Error("Insufficient funds for withdrawal.");
     }
     this.balance -= amount;
   }
 }
+
+const emanAccount = new BankAccount(123456, 1000, "Eman", "Savings");
+
+emanAccount.deposit(500);
+emanAccount.withdraw(200);
+// emanAccount.withdraw(5000);
+
+console.log(`Account Number: ${emanAccount.getBalance()}`);
