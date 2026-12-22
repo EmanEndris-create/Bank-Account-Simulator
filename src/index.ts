@@ -10,41 +10,42 @@ interface Transaction {
   description: string;
 }
 
-const firstDeposit: Transaction ={
-  id: 1,
-  type: "Deposit",
-  amount: 1000,
-  date: new Date(),
-  description: "Initial deposit"
-};
+// const firstDeposit: Transaction ={
+//   id: 1,
+//   type: "Deposit",
+//   amount: 1000,
+//   date: new Date(),
+//   description: "Initial deposit"
+// };
 
-const secondTransaction: Transaction = {
-  id: 2,
-  type: "Withdrawal",
-  amount: 250,
-  date: new Date(),
-  description: "Cash withdrawal"
-}
+// const secondTransaction: Transaction = {
+//   id: 2,
+//   type: "Withdrawal",
+//   amount: 250,
+//   date: new Date(),
+//   description: "Cash withdrawal"
+// }
 
-console.log(firstDeposit);
-console.log(secondTransaction);
+// console.log(firstDeposit);
+// console.log(secondTransaction);
 
 
 class BankAccount {
 
   constructor(
-    public accountNumber: number,
-    private balance: number, 
-    public accountHolder: string, 
-    public accountType: AccountType, 
-    public status: AccountStatus = "Active") {
-    if (balance < 0) {
+  public accountNumber: number,
+  private _balance: number, 
+  public accountHolder: string, 
+  public accountType: AccountType, 
+  public status: AccountStatus = "Active",
+  private transactions: Transaction[] = []) {
+    if (_balance < 0) {
       throw new Error("Initial balance cannot be negative.");
     }
   }
 
-  getBalance(): number {
-    return this.balance;
+  get balance(): number {
+    return this._balance;
   }
 
   deposit(amount: number): void{
@@ -54,7 +55,15 @@ class BankAccount {
     if (this.status !== "Active") {
       throw new Error("Cannot deposit to an account that is not active.");
     }
-    this.balance += amount;
+    this._balance += amount;
+
+    this.transactions.push({
+      id: this.transactions.length + 1,
+      type: "Deposit",
+      amount: amount,
+      date: new Date(),
+      description: `Deposit of ${amount} ETB`
+    });
   }
 
   withdraw(amount: number): void{
@@ -67,7 +76,21 @@ class BankAccount {
     if (amount > this.balance) {
       throw new Error("Insufficient funds for withdrawal.");
     }
-    this.balance -= amount;
+    this._balance -= amount;
+    this.transactions.push({
+      id: this.transactions.length + 1,
+      type: "Withdrawal",
+      amount: amount,
+      date: new Date(),
+      description: `Withdrawal of ${amount} ETB`
+    });
+  }
+
+  displayTransactions(): void {
+    console.log(`Transaction History for Account Number: ${this.accountNumber}`);
+    this.transactions.forEach(transaction => {
+      console.log(`ID: ${transaction.id}, Type: ${transaction.type}, Amount: ${transaction.amount} ETB, Date: ${transaction.date.toLocaleString()}, Description: ${transaction.description}`);
+    });
   }
 }
 
@@ -75,6 +98,8 @@ const emanAccount = new BankAccount(123456, 1000, "Eman", "Savings");
 
 emanAccount.deposit(500);
 emanAccount.withdraw(200);
-// emanAccount.withdraw(5000);
+emanAccount.deposit(5000);
+emanAccount.displayTransactions();
 
-console.log(`Account Number: ${emanAccount.getBalance()}`);
+console.log(`Account Number: ${emanAccount.accountNumber}`);
+console.log(`Account Balance: ${emanAccount.balance} ETB`);
