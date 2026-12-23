@@ -30,7 +30,7 @@ interface Transaction {
 // console.log(secondTransaction);
 
 
-class BankAccount {
+abstract class BankAccount {
 
   constructor(
   public accountNumber: number,
@@ -103,7 +103,7 @@ class BankAccount {
     if (amount > this.balance) {
       throw new Error("Insufficient funds for transfer.");
     }
-    if(receiver.accountNumber === this.accountNumber) {
+    if(receiver === this) {
       throw new Error("Cannot transfer to the same account.");
     }
     
@@ -126,9 +126,11 @@ class BankAccount {
       description: `Received transfer of ${amount} ETB from account number ${this.accountNumber}`
     });
   }
+
+  abstract calculateInterest(): number;
 }
 
-const emanAccount = new BankAccount(123456, 6300, "Eman", "Savings");
+// const emanAccount = new BankAccount(123456, 6300, "Eman", "Savings");
 
 // emanAccount.deposit(500);
 // emanAccount.withdraw(200);
@@ -138,17 +140,69 @@ const emanAccount = new BankAccount(123456, 6300, "Eman", "Savings");
 // console.log(`Account Number: ${emanAccount.accountNumber}`);
 // console.log(`Account Balance: ${emanAccount.balance} ETB`);
 
-const saraAccount = new BankAccount(
-    123457,
-    2000,
-    "Sara",
-    "Current"
-);
+// const saraAccount = new BankAccount(
+//     123457,
+//     2000,
+//     "Sara",
+//     "Current"
+// );
 
-emanAccount.transfer(1500, saraAccount);
+// try {
+//     emanAccount.transfer(100000, saraAccount);
+// } catch (error) {
+//     console.log((error as Error).message);
+// }
 
-console.log("Eman's balance:", emanAccount.balance);
-console.log("Sara's balance:", saraAccount.balance);
+// console.log("Eman's balance:", emanAccount.balance);
+// console.log("Sara's balance:", saraAccount.balance);
 
-emanAccount.displayTransactions();
-saraAccount.displayTransactions();
+// emanAccount.displayTransactions();
+// saraAccount.displayTransactions();
+
+
+class SavingsAccount extends BankAccount {
+  constructor(accountNumber: number, balance: number, accountHolder: string) {
+    super(accountNumber, balance, accountHolder, "Savings");
+  }
+
+  override calculateInterest(): number {
+    const interestRate = 0.05;
+    return this.balance * interestRate;
+  }
+}
+
+class CurrentAccount extends BankAccount {
+  constructor(accountNumber: number, balance: number, accountHolder: string) {
+    super(accountNumber, balance, accountHolder, "Current");
+  }
+
+  override calculateInterest(): number {
+    return 0;
+  }
+}
+
+const emanSavings = new SavingsAccount(123456, 5000, "Eman");
+const saraCurrent = new CurrentAccount(123457, 3000, "Sara");
+
+const accounts: BankAccount[] = [emanSavings, saraCurrent];
+
+for (const account of accounts) {
+  console.log(`Account Number: ${account.accountNumber}`);
+  console.log(`Account Holder: ${account.accountHolder}`);
+  console.log(`Account Type: ${account.accountType}`);
+  console.log(`Account Balance: ${account.balance} ETB`);
+  console.log(`Interest Earned: ${account.calculateInterest()} ETB`);
+  console.log('---------------------------');
+}
+
+// console.log(emanSavings.accountType); // Savings
+// console.log(saraCurrent.accountType); // Current
+
+// emanSavings.deposit(1000);
+// saraCurrent.withdraw(500);
+
+// console.log(emanSavings.balance); // 6000
+// console.log(saraCurrent.balance); // 2500
+
+console.log(emanSavings.calculateInterest()); // 250
+console.log(saraCurrent.calculateInterest()); // 0
